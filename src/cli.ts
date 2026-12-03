@@ -36,9 +36,31 @@ function parseArgs(argv: string[]): { cmd: string; positional: string[]; flags: 
   return { cmd, positional, flags };
 }
 
+function printUsage(): void {
+  console.log(`CommandLedger — local-first command ledger
+
+Usage:
+  commandledger record --command "..." [--exit-code N] [--cwd PATH]
+  commandledger capture -- <command>
+  commandledger rerun <id>
+  commandledger explain <id>
+  commandledger install-hook [--shell zsh|bash] | uninstall-hook [--shell zsh|bash]
+  commandledger export [--out file]
+  commandledger import <file>
+  commandledger serve [--port N]
+  commandledger help | --help | -h
+`);
+}
+
 async function main(): Promise<void> {
   const { cmd, positional, flags } = parseArgs(process.argv.slice(2));
   const store = new LedgerStore(dbPath());
+
+  if (cmd === '--help' || cmd === '-h') {
+    printUsage();
+    store.close();
+    return;
+  }
 
   try {
     switch (cmd) {
@@ -115,18 +137,7 @@ async function main(): Promise<void> {
       }
       case '':
       case 'help':
-        console.log(`CommandLedger — local-first command ledger
-
-Usage:
-  commandledger record --command "..." [--exit-code N] [--cwd PATH]
-  commandledger capture -- <command>
-  commandledger rerun <id>
-  commandledger explain <id>
-  commandledger install-hook | uninstall-hook
-  commandledger export [--out file]
-  commandledger import <file>
-  commandledger serve [--port N]
-`);
+        printUsage();
         break;
       default:
         console.error(`Unknown command: ${cmd}`);
