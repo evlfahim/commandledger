@@ -25,6 +25,7 @@ function parseArgs(argv: string[]): { cmd: string; positional: string[]; flags: 
   const flags: Record<string, string | boolean> = {};
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
+    if (a === '--') { positional.push(...rest.slice(i + 1)); break; }
     if (a.startsWith('--')) {
       const key = a.slice(2);
       const next = rest[i + 1];
