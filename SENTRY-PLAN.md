@@ -34,7 +34,7 @@ Core logic (ledger store, capture hook, rerun runner, explanation engine) lives 
 - [x] 3. Implement shell hook installer (zsh/bash) that appends commands to the ledger
 - [x] 4. Implement capture runner: execute command, record exit code, duration, output tail
 - [x] 5. Implement rerun command with fresh output and history update
-- [ ] 6. Implement snippet promotion with {{variables}} and secret guard
+- [x] 6. Implement snippet promotion with {{variables}} and secret guard
 - [ ] 7. Implement heuristic 'why' explanation for failed runs (exit-code/error-pattern mapping)
 - [ ] 8. Add optional Ollama explanation provider behind a flag
 - [ ] 9. Build local web UI (search, filters, run detail, rerun button) served by the CLI
