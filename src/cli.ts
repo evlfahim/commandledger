@@ -73,19 +73,22 @@ async function main(): Promise<void> {
         console.log(ex ? `${ex.category}: ${ex.reason}\n${ex.suggestion}` : '(success — nothing to explain)');
         break;
       }
-      case 'install-hook': {
-        const shell = detectShell();
+      case 'install-hook':
+      case 'uninstall-hook': {
+        const shellFlag = flags.shell ? String(flags.shell) : undefined;
+        if (shellFlag !== undefined && shellFlag !== 'zsh' && shellFlag !== 'bash') {
+          console.error(`Invalid --shell "${shellFlag}". Use --shell zsh|bash`);
+          process.exit(2);
+        }
+        const shell = shellFlag ?? detectShell();
         if (!shell) { console.error('Could not detect shell (zsh/bash). Use --shell zsh|bash'); process.exit(1); }
         const rc = defaultRcPath(shell, homedir());
-        const res = installHook({ shell, rcPath: rc });
-        console.log(res.added ? `Hook installed in ${rc}` : `Hook already present in ${rc}`);
-        break;
-      }
-      case 'uninstall-hook': {
-        const shell = detectShell();
-        if (!shell) { console.error('Could not detect shell'); process.exit(1); }
-        const rc = defaultRcPath(shell, homedir());
-        console.log(removeHook(rc) ? `Hook removed from ${rc}` : `No hook found in ${rc}`);
+        if (cmd === 'install-hook') {
+          const res = installHook({ shell, rcPath: rc });
+          console.log(res.added ? `Hook installed in ${rc}` : `Hook already present in ${rc}`);
+        } else {
+          console.log(removeHook(rc) ? `Hook removed from ${rc}` : `No hook found in ${rc}`);
+        }
         break;
       }
       case 'export': {
