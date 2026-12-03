@@ -2,7 +2,34 @@
 
 A local-first command ledger that captures terminal history with exit codes, captured output and one-click rerun — explaining why a command failed and ending in action, not just a list of old lines.
 
+![CommandLedger desktop](docs/screenshots/desktop.png)
+
+![CommandLedger mobile](docs/screenshots/mobile.png)
+
 Everything lives in `~/.commandledger` (SQLite database + snippets). No network required.
+
+## Why it's better
+
+| Tool | Exit codes | Captured output | Why-it-failed | Rerun | Snippets |
+| --- | --- | --- | --- | --- | --- |
+| Shell history | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Ghostty-superpowers snippets | ✗ | ✗ | ✗ | ✗ | static text only |
+| Muxy snippets | ✗ | ✗ | ✗ | ✗ | no execution feedback |
+| Snipdeck | ✗ | ✗ | ✗ | ✗ | copy-only, no run history |
+| **CommandLedger** | ✓ | ✓ | ✓ | ✓ | ✓ (with `{{variables}}`) |
+
+## Features
+
+- Auto-capture of commands via shell hook (zsh/bash) into a local SQLite ledger
+- Exit code + duration + timestamp per run, with failure highlighting
+- Captured stdout/stderr tail (truncated) per run
+- One-click rerun of any past command with the same args, showing fresh output
+- Plain-language "why" explanation per failed run (heuristic + optional local Ollama)
+- Searchable web UI with filters by exit code, duration and directory
+- Snippet promotion: turn any ledger entry into a reusable snippet with `{{variables}}`
+- JSON import/export of ledger and snippets
+- Secret guard before saving snippets (tokens, passwords, URLs)
+- Local-first: everything in `~/.commandledger`, no network required
 
 ## Install
 
@@ -71,6 +98,14 @@ Imports remap run ids and fix `rerunOf` / snippet `runId` references.
 
 Failed runs get a heuristic explanation (exit-code and error-pattern mapping). To use a local Ollama model instead, set `COMMANDLEDGER_EXPLAIN_PROVIDER=ollama` (or pass `provider: 'ollama'` in code); it falls back to the heuristic explainer on any failure.
 
+## Tests
+
+```sh
+npm test             # vitest
+npm run typecheck    # tsc --noEmit
+npm run build        # tsc
+```
+
 ## VS Code plugin
 
 The `vscode-extension/` directory contains a thin webview wrapper around the core package:
@@ -82,12 +117,6 @@ cd vscode-extension && npm install && npm run compile
 
 Then open the repo in VS Code and press `F5` (Extension Development Host), or run `code --extensionDevelopmentPath=vscode-extension .`. In the new window, run **CommandLedger: Open Ledger**. Closing the panel kills the spawned server. See `vscode-extension/README.md` for details.
 
-## Development
+## Layout
 
-```sh
-npm test             # vitest
-npm run typecheck    # tsc --noEmit
-npm run build        # tsc
-```
-
-Layout: `src/core/` holds the framework-free core (ledger store, capture, rerun, explain, snippets, exporter, server); `src/cli.ts` is the CLI entry; `web/` is the static UI; `vscode-extension/` is the plugin skeleton.
+`src/core/` holds the framework-free core (ledger store, capture, rerun, explain, snippets, exporter, server); `src/cli.ts` is the CLI entry; `web/` is the static UI; `vscode-extension/` is the plugin skeleton.
