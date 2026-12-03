@@ -1,0 +1,24 @@
+{
+  "name": "commandledger-vscode",
+  "displayName": "CommandLedger",
+  "description": "Local-first command ledger: terminal history with exit codes, output and one-click rerun",
+  "version": "0.1.0",
+  "publisher": "commandledger",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onCommand:commandledger.open"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "commandledger.open", "title": "CommandLedger: Open Ledger" }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.7.0"
+  }
+}
