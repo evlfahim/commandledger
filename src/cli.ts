@@ -7,6 +7,8 @@ import { rerunRun } from './core/rerun.js';
 import { explainRun } from './core/explain.js';
 import { installHook, removeHook, detectShell, defaultRcPath } from './core/hook.js';
 import { startServer } from './core/server.js';
+import { exportLedger, serializeExport, parseExport, importLedger } from './core/exporter.js';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 
@@ -85,6 +87,22 @@ async function main(): Promise<void> {
         console.log(removeHook(rc) ? `Hook removed from ${rc}` : `No hook found in ${rc}`);
         break;
       }
+      case 'export': {
+        const data = exportLedger(store);
+        const json = serializeExport(data);
+        const out = flags.out ? String(flags.out) : undefined;
+        if (out) writeFileSync(out, json);
+        else console.log(json);
+        break;
+      }
+      case 'import': {
+        const file = flags.file ? String(flags.file) : positional[0];
+        if (!file) { console.error('Usage: commandledger import <file>'); process.exit(2); }
+        const data = parseExport(readFileSync(file, 'utf8'));
+        const res = importLedger(store, data);
+        console.log(`imported ${res.runsImported} runs, ${res.snippetsImported} snippets`);
+        break;
+      }
       case 'serve': {
         const port = flags.port ? Number(flags.port) : 3737;
         const { port: actual } = await startServer({ store, webDir: join(__dirname, '..', 'web'), port });
@@ -101,6 +119,8 @@ Usage:
   commandledger rerun <id>
   commandledger explain <id>
   commandledger install-hook | uninstall-hook
+  commandledger export [--out file]
+  commandledger import <file>
   commandledger serve [--port N]
 `);
         break;

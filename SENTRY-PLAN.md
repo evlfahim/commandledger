@@ -38,6 +38,6 @@ Core logic (ledger store, capture hook, rerun runner, explanation engine) lives 
 - [x] 7. Implement heuristic 'why' explanation for failed runs (exit-code/error-pattern mapping)
 - [x] 8. Add optional Ollama explanation provider behind a flag
 - [x] 9. Build local web UI (search, filters, run detail, rerun button) served by the CLI
-- [ ] 10. Add JSON import/export for ledger and snippets
+- [x] 10. Add JSON import/export for ledger and snippets
 - [ ] 11. Write VS Code plugin skeleton (webview panel + core package) and document how to load it
 - [ ] 12. Write README: install, run, capture, rerun, plugin path
