@@ -30,7 +30,7 @@ Core logic (ledger store, capture hook, rerun runner, explanation engine) lives 
 
 ## Steps
 - [x] 1. Scaffold npm project (package.json, tsconfig, vitest) and add a failing test for the ledger store
-- [ ] 2. Implement core ledger store (SQLite schema: runs, snippets) with tests
+- [x] 2. Implement core ledger store (SQLite schema: runs, snippets) with tests
 - [ ] 3. Implement shell hook installer (zsh/bash) that appends commands to the ledger
 - [ ] 4. Implement capture runner: execute command, record exit code, duration, output tail
 - [ ] 5. Implement rerun command with fresh output and history update
