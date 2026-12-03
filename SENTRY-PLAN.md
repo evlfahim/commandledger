@@ -29,7 +29,7 @@ TypeScript/Node (CLI + local web UI), SQLite (better-sqlite3) for storage, plain
 Core logic (ledger store, capture hook, rerun runner, explanation engine) lives in a framework-free TypeScript package (src/core) with no UI imports; the VS Code plugin wraps it via a thin extension that spawns the CLI/local server and renders a webview panel
 
 ## Steps
-- [ ] 1. Scaffold npm project (package.json, tsconfig, vitest) and add a failing test for the ledger store
+- [x] 1. Scaffold npm project (package.json, tsconfig, vitest) and add a failing test for the ledger store
 - [ ] 2. Implement core ledger store (SQLite schema: runs, snippets) with tests
 - [ ] 3. Implement shell hook installer (zsh/bash) that appends commands to the ledger
 - [ ] 4. Implement capture runner: execute command, record exit code, duration, output tail

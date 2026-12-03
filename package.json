@@ -1,0 +1,23 @@
+{
+  "name": "commandledger",
+  "version": "0.1.0",
+  "description": "Local-first command ledger: terminal history with exit codes, output and one-click rerun",
+  "type": "module",
+  "bin": {
+    "commandledger": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.8"
+  }
+}
