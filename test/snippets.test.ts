@@ -63,3 +63,17 @@ describe('promoteRun', () => {
     expect(() => promoteRun(store, 999)).toThrow();
   });
 });
+
+describe('promoteRun with submitted command', () => {
+  it('uses submitted command for snippet and secret guard', () => {
+    const id = store.addRun({ command: 'hello', exitCode: 0, durationMs: 1, cwd: '/tmp' });
+    const res = promoteRun(store, id, { command: 'echo token=abc123password', allowSecrets: true });
+    expect(res.command).toBe('echo token=abc123password');
+    expect(res.snippet.command).toBe('echo token=abc123password');
+    expect(res.secrets.length).toBeGreaterThan(0);
+  });
+  it('blocks promotion when submitted command has secrets', () => {
+    const id = store.addRun({ command: 'hello', exitCode: 0, durationMs: 1, cwd: '/tmp' });
+    expect(() => promoteRun(store, id, { command: 'echo token=abc123password' })).toThrow(SecretGuardError);
+  });
+});

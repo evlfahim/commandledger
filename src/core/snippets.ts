@@ -7,6 +7,7 @@ export interface SecretMatch {
 }
 
 export interface PromoteOptions {
+  command?: string;
   title?: string;
   description?: string;
   variables?: Record<string, string>;
@@ -91,13 +92,14 @@ export function promoteRun(
   const run = store.getRun(runId);
   if (!run) throw new Error(`Run ${runId} not found`);
 
-  const secrets = findSecrets(run.command);
+  const sourceCommand = opts.command ?? run.command;
+  const secrets = findSecrets(sourceCommand);
   if (secrets.length > 0 && !opts.allowSecrets) {
     throw new SecretGuardError(secrets);
   }
 
-  const command = extractVariables(run.command, opts.variables ?? {});
-  const title = opts.title ?? run.command.slice(0, 60);
+  const command = extractVariables(sourceCommand, opts.variables ?? {});
+  const title = opts.title ?? sourceCommand.slice(0, 60);
   const id = store.addSnippet({
     title,
     command,

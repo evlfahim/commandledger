@@ -106,6 +106,7 @@ export function createApp(opts: ServerOptions) {
       try {
         const body = JSON.parse((await readBody(req)) || '{}');
         const result = promoteRun(store, Number(promoteMatch[1]), {
+          command: typeof body.command === 'string' ? body.command : undefined,
           title: body.title,
           description: body.description,
           variables: body.variables,

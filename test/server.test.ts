@@ -64,4 +64,19 @@ describe('web server', () => {
     const data = await res.json();
     expect(data.snippets).toHaveLength(1);
   });
+
+  it('uses submitted command for snippet and secret guard', async () => {
+    const res = await fetch(base + '/api/runs/1/promote', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ command: 'echo token=abc123password' }) });
+    expect(res.status).toBe(409);
+    const data = await res.json();
+    expect(data.secrets.length).toBeGreaterThan(0);
+  });
+
+  it('promotes submitted command with allowSecrets', async () => {
+    const res = await fetch(base + '/api/runs/1/promote', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ command: 'echo token=abc123password', allowSecrets: true }) });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.command).toBe('echo token=abc123password');
+    expect(data.snippet.command).toBe('echo token=abc123password');
+  });
 });
