@@ -9,6 +9,7 @@ export interface RunInput {
   cwd: string;
   outputTail?: string;
   timestamp?: number;
+  rerunOf?: number | null;
 }
 
 export interface Run {
@@ -19,6 +20,7 @@ export interface Run {
   cwd: string;
   outputTail: string;
   timestamp: number;
+  rerunOf: number | null;
 }
 
 export interface SnippetInput {
@@ -56,7 +58,8 @@ CREATE TABLE IF NOT EXISTS runs (
   duration_ms INTEGER NOT NULL DEFAULT 0,
   cwd TEXT NOT NULL DEFAULT '',
   output_tail TEXT NOT NULL DEFAULT '',
-  timestamp INTEGER NOT NULL
+  timestamp INTEGER NOT NULL,
+  rerun_of INTEGER REFERENCES runs(id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS idx_runs_timestamp ON runs(timestamp DESC);
 CREATE INDEX IF NOT EXISTS idx_runs_exit_code ON runs(exit_code);
@@ -80,6 +83,7 @@ interface RunRow {
   cwd: string;
   output_tail: string;
   timestamp: number;
+  rerun_of: number | null;
 }
 
 interface SnippetRow {
@@ -100,6 +104,7 @@ function mapRun(r: RunRow): Run {
     cwd: r.cwd,
     outputTail: r.output_tail,
     timestamp: r.timestamp,
+    rerunOf: r.rerun_of ?? null,
   };
 }
 
@@ -125,16 +130,24 @@ export class LedgerStore {
     this.db.pragma('journal_mode = WAL');
     this.db.pragma('foreign_keys = ON');
     this.db.exec(SCHEMA);
+    this.migrate();
+  }
+
+  private migrate(): void {
+    const cols = this.db.prepare("PRAGMA table_info(runs)").all() as { name: string }[];
+    if (!cols.some((c) => c.name === 'rerun_of')) {
+      this.db.exec('ALTER TABLE runs ADD COLUMN rerun_of INTEGER REFERENCES runs(id) ON DELETE SET NULL');
+    }
   }
 
   addRun(input: RunInput): number {
     const ts = input.timestamp ?? Date.now();
     const info = this.db
       .prepare(
-        `INSERT INTO runs (command, exit_code, duration_ms, cwd, output_tail, timestamp)
-         VALUES (?, ?, ?, ?, ?, ?)`
+        `INSERT INTO runs (command, exit_code, duration_ms, cwd, output_tail, timestamp, rerun_of)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
       )
-      .run(input.command, input.exitCode, input.durationMs, input.cwd, input.outputTail ?? '', ts);
+      .run(input.command, input.exitCode, input.durationMs, input.cwd, input.outputTail ?? '', ts, input.rerunOf ?? null);
     return Number(info.lastInsertRowid);
   }
 
