@@ -41,3 +41,7 @@ Core logic (ledger store, capture hook, rerun runner, explanation engine) lives 
 - [x] 10. Add JSON import/export for ledger and snippets
 - [x] 11. Write VS Code plugin skeleton (webview panel + core package) and document how to load it
 - [x] 12. Write README: install, run, capture, rerun, plugin path
+- [ ] 13. Fix parseArgs to treat '--' as a positional separator and pass the remaining args as the command for `capture`
+- [ ] 14. Actually parse and honor --shell zsh|bash in install-hook/uninstall-hook (or fix the error message)
+- [ ] 15. Make POST /api/runs/:id/promote use the submitted `command` for both the snippet and the secret guard
+- [ ] 16. Handle `--help`/`-h` in the CLI to print usage instead of 'Unknown command'
